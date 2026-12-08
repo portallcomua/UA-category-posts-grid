@@ -1,163 +1,123 @@
 <?php
 /**
- * Plugin Name: Сітка записів з категорій (Шорткод)
- * Description: Виводить записи з вказаних категорій у вигляді адаптивної сітки з фото, заголовком, уривком та кнопкою. Використання: [category_posts cat="1,2" cols="3" rows="2" words="20"]
- * Version: 1.0
- * Author: Custom Dev
+ * Plugin Name:       UA Category Posts Grid
+ * Plugin URI:        https://github.com/portallcomua/UA-category-posts-grid
+ * Description:       Конструктор адаптивних сіток записів з категорій із персональними шорткодами, гнучкими налаштуваннями карток, AJAX-розгортанням та інтеграцією Freemius без SDK.
+ * Version:           2.0.0
+ * Requires at least: 6.0
+ * Requires PHP:      7.4
+ * Author:            Portall Dev
+ * Author URI:        https://github.com/portallcomua
+ * License:           GPLv2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       ua-category-posts-grid
+ * Domain Path:       /languages
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
-    exit; // Захист від прямого доступу до файлу
+	exit;
 }
 
-// 1. Підключення CSS-стилів плагіна
-function cpg_enqueue_inline_styles() {
-    $custom_css = '
-        .custom-posts-grid {
-            display: grid;
-            grid-template-columns: repeat(var(--cols, 3), 1fr);
-            gap: 24px;
-            margin: 20px 0;
-        }
-        .custom-post-card {
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .custom-post-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-        }
-        .custom-post-thumb {
-            display: block;
-            width: 100%;
-            height: 200px;
-            overflow: hidden;
-        }
-        .custom-post-thumb img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        .custom-post-content {
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            flex-grow: 1;
-        }
-        .custom-post-title {
-            margin: 0 0 12px 0;
-            font-size: 1.25rem;
-            line-height: 1.4;
-        }
-        .custom-post-title a {
-            color: #111827;
-            text-decoration: none;
-        }
-        .custom-post-title a:hover {
-            color: #2563eb;
-        }
-        .custom-post-excerpt {
-            margin: 0 0 20px 0;
-            color: #4b5563;
-            font-size: 0.95rem;
-            line-height: 1.6;
-            flex-grow: 1;
-        }
-        .custom-post-btn {
-            display: inline-block;
-            align-self: flex-start;
-            padding: 10px 18px;
-            background-color: #2563eb;
-            color: #ffffff !important;
-            text-decoration: none !important;
-            border-radius: 5px;
-            font-size: 0.9rem;
-            font-weight: 500;
-            transition: background-color 0.2s ease;
-        }
-        .custom-post-btn:hover {
-            background-color: #1d4ed8;
-        }
-        @media (max-width: 992px) {
-            .custom-posts-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-        @media (max-width: 600px) {
-            .custom-posts-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    ';
-    wp_register_style( 'cpg-grid-styles', false );
-    wp_enqueue_style( 'cpg-grid-styles' );
-    wp_add_inline_style( 'cpg-grid-styles', $custom_css );
+define( 'UACPG_VERSION', '2.0.0' );
+define( 'UACPG_FILE', __FILE__ );
+define( 'UACPG_PATH', plugin_dir_path( __FILE__ ) );
+define( 'UACPG_URL', plugin_dir_url( __FILE__ ) );
+define( 'UACPG_BASENAME', plugin_basename( __FILE__ ) );
+
+if ( ! defined( 'UACPG_EDITION' ) ) {
+	define( 'UACPG_EDITION', 'github' ); // 'github' | 'wporg'
 }
-add_action( 'wp_enqueue_scripts', 'cpg_enqueue_inline_styles' );
 
-// 2. Реєстрація шорткоду [category_posts]
-function cpg_category_posts_shortcode( $atts ) {
-    $atts = shortcode_atts( array(
-        'cat'   => '',
-        'cols'  => 3,
-        'rows'  => 2,
-        'words' => 20,
-    ), $atts, 'category_posts' );
-
-    $cols = max( 1, intval( $atts['cols'] ) );
-    $rows = max( 1, intval( $atts['rows'] ) );
-    $total_posts = $cols * $rows;
-
-    $args = array(
-        'post_type'           => 'post',
-        'post_status'         => 'publish',
-        'posts_per_page'      => $total_posts,
-        'ignore_sticky_posts' => 1,
-    );
-
-    if ( ! empty( $atts['cat'] ) ) {
-        $args['cat'] = sanitize_text_field( $atts['cat'] );
-    }
-
-    $query = new WP_Query( $args );
-    $output = '';
-
-    if ( $query->have_posts() ) {
-        $output .= '<div class="custom-posts-grid" style="--cols: ' . $cols . ';">';
-
-        while ( $query->have_posts() ) {
-            $query->the_post();
-            $excerpt = wp_trim_words( get_the_excerpt(), intval( $atts['words'] ), '...' );
-            
-            $output .= '<article class="custom-post-card">';
-            
-            if ( has_post_thumbnail() ) {
-                $output .= '<a href="' . esc_url( get_permalink() ) . '" class="custom-post-thumb">';
-                $output .= get_the_post_thumbnail( get_the_ID(), 'medium_large' );
-                $output .= '</a>';
-            }
-
-            $output .= '<div class="custom-post-content">';
-            $output .= '<h3 class="custom-post-title"><a href="' . esc_url( get_permalink() ) . '">' . get_the_title() . '</a></h3>';
-            $output .= '<p class="custom-post-excerpt">' . esc_html( $excerpt ) . '</p>';
-            $output .= '<a href="' . esc_url( get_permalink() ) . '" class="custom-post-btn">Читати далі</a>';
-            $output .= '</div>';
-            $output .= '</article>';
-        }
-
-        $output .= '</div>';
-        wp_reset_postdata();
-    } else {
-        $output .= '<p>Записів у вказаних категоріях не знайдено.</p>';
-    }
-
-    return $output;
+if ( ! defined( 'UACPG_GITHUB_REPO' ) ) {
+	define( 'UACPG_GITHUB_REPO', 'portallcomua/UA-category-posts-grid' );
 }
-add_shortcode( 'category_posts', 'cpg_category_posts_shortcode' );
+
+require_once UACPG_PATH . 'includes/class-uacpg-cpt.php';
+require_once UACPG_PATH . 'includes/class-uacpg-query.php';
+require_once UACPG_PATH . 'includes/class-uacpg-renderer.php';
+require_once UACPG_PATH . 'includes/class-uacpg-shortcode.php';
+require_once UACPG_PATH . 'includes/class-uacpg-ajax.php';
+require_once UACPG_PATH . 'includes/class-uacpg-license.php';
+
+if ( 'wporg' !== UACPG_EDITION && file_exists( UACPG_PATH . 'includes/class-uacpg-updater.php' ) ) {
+	require_once UACPG_PATH . 'includes/class-uacpg-updater.php';
+}
+
+if ( is_admin() ) {
+	require_once UACPG_PATH . 'admin/class-uacpg-admin.php';
+	require_once UACPG_PATH . 'admin/class-uacpg-metaboxes.php';
+	require_once UACPG_PATH . 'admin/class-uacpg-settings-page.php';
+}
+
+/**
+ * Check if Pro license is active.
+ *
+ * @return bool
+ */
+function uacpg_is_pro() {
+	if ( 'wporg' === UACPG_EDITION ) {
+		return (bool) apply_filters( 'uacpg_is_pro', false );
+	}
+	return (bool) apply_filters( 'uacpg_is_pro', UACPG_License::is_active() );
+}
+
+/**
+ * Bootstrap plugin components.
+ */
+function uacpg_init_plugin() {
+	load_plugin_textdomain(
+		'ua-category-posts-grid',
+		false,
+		dirname( UACPG_BASENAME ) . '/languages'
+	);
+
+	UACPG_CPT::init();
+	UACPG_Query::init();
+	UACPG_Renderer::init();
+	UACPG_Shortcode::init();
+	UACPG_AJAX::init();
+	UACPG_License::init();
+
+	if ( 'wporg' !== UACPG_EDITION && class_exists( 'UACPG_Updater' ) ) {
+		UACPG_Updater::init();
+	}
+
+	if ( is_admin() ) {
+		UACPG_Admin::init();
+		UACPG_Metaboxes::init();
+		UACPG_Settings_Page::init();
+	}
+}
+add_action( 'plugins_loaded', 'uacpg_init_plugin' );
+
+/**
+ * Plugin activation hook.
+ */
+function uacpg_activate_plugin() {
+	UACPG_CPT::register_post_type();
+	flush_rewrite_rules();
+
+	if ( false === get_option( 'uacpg_global_settings' ) ) {
+		add_option(
+			'uacpg_global_settings',
+			array(
+				'default_placeholder' => '',
+				'cache_ttl'           => 0,
+				'delete_on_uninstall' => 0,
+				'freemius_product_id' => '',
+				'freemius_plan_id'    => '',
+				'freemius_checkout'   => '',
+			)
+		);
+	}
+}
+register_activation_hook( __FILE__, 'uacpg_activate_plugin' );
+
+/**
+ * Plugin deactivation hook.
+ */
+function uacpg_deactivate_plugin() {
+	UACPG_Query::flush_all_cache();
+	flush_rewrite_rules();
+}
+register_deactivation_hook( __FILE__, 'uacpg_deactivate_plugin' );
