@@ -9,8 +9,13 @@
 
 		var gridEl = wrapper.querySelector('.uacpg-grid');
 		var wrapEl = wrapper.querySelector('.uacpg-view-all-wrap');
+		if (!gridEl || !wrapEl) {
+			return;
+		}
 
-		loadBtn.addEventListener('click', function () {
+		loadBtn.addEventListener('click', function (event) {
+			event.preventDefault();
+			event.stopPropagation();
 			if (loadBtn.disabled) {
 				return;
 			}
@@ -25,7 +30,7 @@
 			}
 
 			var labelEl = loadBtn.querySelector('.uacpg-btn-label');
-			var defaultText = loadBtn.getAttribute('data-default-text') || labelEl.textContent;
+			var defaultText = loadBtn.getAttribute('data-default-text') || (labelEl ? labelEl.textContent : loadBtn.textContent);
 			var loadingText = loadBtn.getAttribute('data-loading-text') || 'Завантаження...';
 
 			loadBtn.disabled = true;
