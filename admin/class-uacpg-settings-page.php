@@ -28,44 +28,24 @@ class UACPG_Settings_Page {
 	}
 
 	public static function render_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		$tab          = sanitize_key( $_GET['tab'] ?? 'general' );
-		$settings     = get_option( 'uacpg_global_settings', array() );
-		$license_data = array();
-		$is_pro       = uacpg_is_pro();
-		$is_wporg     = ( 'wporg' === UACPG_EDITION );
-		$checkout_url = '';
+		if ( ! current_user_can( 'manage_options' ) ) { return; }
+		$tab      = sanitize_key( $_GET['tab'] ?? 'general' );
+		$settings = get_option( 'uacpg_global_settings', array() );
+		$is_wporg = ( 'wporg' === UACPG_EDITION );
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'UA Category Posts Grid — Налаштування', 'ua-category-posts-grid' ); ?></h1>
-
 			<?php if ( ! empty( $_GET['uacpg_saved'] ) ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Налаштування збережено.', 'ua-category-posts-grid' ); ?></p></div>
 			<?php endif; ?>
 			<?php if ( ! empty( $_GET['uacpg_flushed'] ) ) : ?>
 				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Кеш усіх сіток очищено.', 'ua-category-posts-grid' ); ?></p></div>
 			<?php endif; ?>
-			<?php if ( ! empty( $_GET['uacpg_lic_activated'] ) ) : ?>
-				<div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Pro ліцензію успішно активовано через Freemius!', 'ua-category-posts-grid' ); ?></p></div>
-			<?php endif; ?>
-			<?php if ( ! empty( $_GET['uacpg_lic_deactivated'] ) ) : ?>
-				<div class="notice notice-info is-dismissible"><p><?php esc_html_e( 'Ліцензію деактивовано.', 'ua-category-posts-grid' ); ?></p></div>
-			<?php endif; ?>
-			<?php if ( ! empty( $_GET['uacpg_lic_error'] ) ) : ?>
-				<div class="notice notice-error is-dismissible"><p><?php echo esc_html( wp_unslash( $_GET['uacpg_lic_error'] ) ); ?></p></div>
-			<?php endif; ?>
 
 			<h2 class="nav-tab-wrapper">
-				<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . UACPG_CPT::POST_TYPE . '&page=uacpg-settings&tab=general' ) ); ?>" class="nav-tab <?php echo 'general' === $tab ? 'nav-tab-active' : ''; ?>">
-					<?php esc_html_e( 'Загальні налаштування', 'ua-category-posts-grid' ); ?>
-				</a>
+				<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . UACPG_CPT::POST_TYPE . '&page=uacpg-settings&tab=general' ) ); ?>" class="nav-tab <?php echo 'general' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Загальні налаштування', 'ua-category-posts-grid' ); ?></a>
 				<?php if ( ! $is_wporg ) : ?>
-					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . UACPG_CPT::POST_TYPE . '&page=uacpg-settings&tab=license' ) ); ?>" class="nav-tab <?php echo 'license' === $tab ? 'nav-tab-active' : ''; ?>">
-						<?php esc_html_e( 'Freemius Pro (Без SDK)', 'ua-category-posts-grid' ); ?>
-					</a>
+					<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=' . UACPG_CPT::POST_TYPE . '&page=uacpg-settings&tab=license' ) ); ?>" class="nav-tab <?php echo 'license' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'PRO та оплата', 'ua-category-posts-grid' ); ?></a>
 				<?php endif; ?>
 			</h2>
 
@@ -87,56 +67,9 @@ class UACPG_Settings_Page {
 					<p><a href="https://uaserver.pp.ua/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'UAServer — усі проєкти', 'ua-category-posts-grid' ); ?></a></p>
 				</div>
 			<?php else : ?>
-							<span style="color:#6b7280;"><?php esc_html_e( 'Базова версія (Free)', 'ua-category-posts-grid' ); ?></span>
-						<?php endif; ?>
-					</p>
-
-					<div style="margin:16px 0 24px 0;padding:16px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:4px;">
-						<p style="margin-top:0;"><strong><?php esc_html_e( 'Крок 1. Оформлення Pro через посилання Freemius', 'ua-category-posts-grid' ); ?></strong></p>
-						<a href="<?php echo esc_url( $checkout_url ); ?>" target="_blank" rel="noopener noreferrer" class="button button-primary">
-							<?php esc_html_e( 'Придбати / Активувати Pro у Freemius →', 'ua-category-posts-grid' ); ?>
-						</a>
-					</div>
-
-					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-						<?php wp_nonce_field( 'uacpg_license_nonce' ); ?>
-						<input type="hidden" name="action" value="uacpg_license_action" />
-						<table class="form-table">
-							<tr>
-								<th><label for="uacpg_lic_key"><?php esc_html_e( 'Ліцензійний ключ Freemius', 'ua-category-posts-grid' ); ?></label></th>
-								<td>
-									<input type="text" name="license_key" id="uacpg_lic_key" value="<?php echo esc_attr( $license_data['license_key'] ?? '' ); ?>" class="regular-text" placeholder="sk_xxxxxxxxxxxxxxxxxxxxxxxx" <?php readonly( $is_pro ); ?> />
-									<?php if ( $is_pro ) : ?>
-										<button type="submit" name="lic_submit" value="deactivate" class="button button-secondary"><?php esc_html_e( 'Деактивувати', 'ua-category-posts-grid' ); ?></button>
-									<?php else : ?>
-										<button type="submit" name="lic_submit" value="activate" class="button button-primary"><?php esc_html_e( 'Активувати Pro', 'ua-category-posts-grid' ); ?></button>
-									<?php endif; ?>
-								</td>
-							</tr>
-						</table>
-					</form>
-
-					<hr />
-					<h3><?php esc_html_e( 'Активація по прямому посиланню (для автоматичного редіректу після оплати)', 'ua-category-posts-grid' ); ?></h3>
-					<p class="description">
-						<?php esc_html_e( 'Ви можете сформувати посилання швидкої активації для клієнта чи власних сайтів:', 'ua-category-posts-grid' ); ?>
-					</p>
-					<code style="display:block;padding:10px;background:#f3f4f6;margin-top:6px;word-break:break-all;">
-						<?php
-						echo esc_html(
-							wp_nonce_url(
-								admin_url( 'edit.php?post_type=' . UACPG_CPT::POST_TYPE . '&page=uacpg-settings&uacpg_activate_key=YOUR_FREEMIUS_KEY' ),
-								'uacpg_link_activate'
-							)
-						);
-						?>
-					</code>
-				</div>
-			<?php else : ?>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="max-width:780px;margin-top:20px;">
 					<?php wp_nonce_field( 'uacpg_global_settings_nonce' ); ?>
 					<input type="hidden" name="action" value="uacpg_save_global_settings" />
-
 					<table class="form-table">
 						<tr>
 							<th><label for="uacpg_default_placeholder"><?php esc_html_e( 'Глобальна заглушка зображення', 'ua-category-posts-grid' ); ?></label></th>
@@ -145,7 +78,6 @@ class UACPG_Settings_Page {
 								<button type="button" class="button uacpg-media-btn" data-target="#uacpg_default_placeholder"><?php esc_html_e( 'Обрати з медіатеки', 'ua-category-posts-grid' ); ?></button>
 							</td>
 						</tr>
-
 						<tr>
 							<th><label for="uacpg_cache_ttl"><?php esc_html_e( 'Кешування запитів і HTML', 'ua-category-posts-grid' ); ?></label></th>
 							<td>
@@ -156,28 +88,16 @@ class UACPG_Settings_Page {
 								</select>
 							</td>
 						</tr>
-
 						<?php if ( $is_wporg ) : ?>
-							<tr>
-								<th><?php esc_html_e( 'PRO версія', 'ua-category-posts-grid' ); ?></th>
-								<td><a href="https://uaserver.pp.ua/" target="_blank" rel="noopener noreferrer" class="button button-secondary"><?php esc_html_e( 'Можливості PRO', 'ua-category-posts-grid' ); ?></a></td>
-							</tr>
+							<tr><th><?php esc_html_e( 'PRO версія', 'ua-category-posts-grid' ); ?></th><td><a href="https://uaserver.pp.ua/" target="_blank" rel="noopener noreferrer" class="button button-secondary"><?php esc_html_e( 'Можливості PRO', 'ua-category-posts-grid' ); ?></a></td></tr>
 						<?php endif; ?>
-
 						<tr>
 							<th><?php esc_html_e( 'Видалення даних', 'ua-category-posts-grid' ); ?></th>
-							<td>
-								<label>
-									<input type="checkbox" name="global[delete_on_uninstall]" value="1" <?php checked( ! empty( $settings['delete_on_uninstall'] ) ); ?> />
-									<?php esc_html_e( 'Видалити всі створені сітки та налаштування при повному видаленні плагіна', 'ua-category-posts-grid' ); ?>
-								</label>
-							</td>
+							<td><label><input type="checkbox" name="global[delete_on_uninstall]" value="1" <?php checked( ! empty( $settings['delete_on_uninstall'] ) ); ?> /> <?php esc_html_e( 'Видалити всі створені сітки та налаштування при повному видаленні плагіна', 'ua-category-posts-grid' ); ?></label></td>
 						</tr>
 					</table>
-
 					<?php submit_button( __( 'Зберегти налаштування', 'ua-category-posts-grid' ) ); ?>
 				</form>
-
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" style="margin-top:16px;">
 					<?php wp_nonce_field( 'uacpg_flush_cache_nonce' ); ?>
 					<input type="hidden" name="action" value="uacpg_flush_cache" />
