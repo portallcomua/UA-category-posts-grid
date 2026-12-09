@@ -85,8 +85,10 @@ function uacpg_init_plugin() {
 	UACPG_Shortcode::init();
 	UACPG_AJAX::init();
 	UACPG_License::init();
-	UACPG_PayBox::init();
-	UACPG_Advertising::init();
+	if ( 'wporg' !== UACPG_EDITION ) {
+		UACPG_PayBox::init();
+		UACPG_Advertising::init();
+	}
 	UACPG_Language::init();
 
 	if ( 'wporg' !== UACPG_EDITION && class_exists( 'UACPG_Updater' ) ) {
