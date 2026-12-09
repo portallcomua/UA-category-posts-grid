@@ -45,11 +45,12 @@ jobs:
           python3 - <<'PY'
           p = "admin/class-uacpg-settings-page.php"
           s = open(p, encoding="utf-8").read()
-          s = s.replace("\\t\\tadd_action( 'admin_post_uacpg_license_action', array( __CLASS__, 'handle_license_action' ) );\\n", "")
-          marker = "\\n\\tpublic static function handle_license_action()"
+          s = s.replace("add_action( 'admin_post_uacpg_license_action', array( __CLASS__, 'handle_license_action' ) );", "")
+          marker = "public static function handle_license_action()"
           pos = s.find(marker)
           if pos >= 0:
-              s = s[:pos] + "\\n}\\n"
+              start = s.rfind("\\n\\t", 0, pos)
+              s = s[:start] + "\\n}\\n"
           open(p, "w", encoding="utf-8").write(s)
           PY
           cd ..
