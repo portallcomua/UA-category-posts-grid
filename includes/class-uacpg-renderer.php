@@ -102,10 +102,15 @@ class UACPG_Renderer {
 			$settings = UACPG_CPT::sanitize_settings( $merged );
 		}
 
-		// Optional HTML cache check (skip for previews, random order, or exclude_current).
+		$pagination_enabled = ! empty( $settings['show_view_all'] ) && 'pagination' === ( $settings['view_all_action'] ?? 'self' ) && $grid_id > 0;
+		$page_key           = 'uacpg_page_' . $grid_id;
+		$current_page       = $pagination_enabled ? max( 1, absint( wp_unslash( $_GET[ $page_key ] ?? 1 ) ) ) : 1;
+		$initial_count      = UACPG_CPT::get_initial_posts_count( $settings );
+
+		// Do not cache paginated output: every page has a different result set.
 		$global_settings = get_option( 'uacpg_global_settings', array() );
 		$cache_ttl       = absint( $global_settings['cache_ttl'] ?? 0 );
-		$can_cache       = ! $is_preview && $cache_ttl > 0 && 'rand' !== $settings['orderby'] && empty( $settings['exclude_current'] );
+		$can_cache       = ! $is_preview && ! $pagination_enabled && $cache_ttl > 0 && 'rand' !== $settings['orderby'] && empty( $settings['exclude_current'] );
 
 		if ( $can_cache ) {
 			$cache_key   = 'uacpg_grid_' . md5( wp_json_encode( array( $grid_id, $settings, get_locale() ) ) );
@@ -117,11 +122,7 @@ class UACPG_Renderer {
 			}
 		}
 
-		$pagination_enabled = ! empty( $settings['show_view_all'] ) && 'pagination' === ( $settings['view_all_action'] ?? 'self' ) && $grid_id > 0;
-		$page_key           = 'uacpg_page_' . $grid_id;
-		$current_page       = $pagination_enabled ? max( 1, absint( wp_unslash( $_GET[ $page_key ] ?? 1 ) ) ) : 1;
-		$initial_count      = UACPG_CPT::get_initial_posts_count( $settings );
-		$query_runtime      = array(
+		$query_runtime = array(
 			'need_found_rows' => $pagination_enabled,
 			'offset_extra'    => $pagination_enabled ? ( $current_page - 1 ) * $initial_count : 0,
 		);
@@ -149,8 +150,23 @@ class UACPG_Renderer {
 		}
 		wp_reset_postdata();
 
+		$has_more   = ( 'ajax' === $settings['view_all_action'] ) && ( $total_found > count( $loaded_ids ) );
 		$needs_ajax = ! $is_preview && ! empty( $settings['show_view_all'] ) && 'ajax' === $settings['view_all_action'] && $grid_id > 0 && $has_more;
-		$needs_ajax = ! $is_preview && ! empty( $settings['show_view_all'] ) && 'ajax' === $settings['view_all_action'] && $grid_id > 0 && $has_more;
+
+		$total_pages    = $pagination_enabled ? max( 1, (int) ceil( $total_found / $initial_count ) ) : 1;
+		$pagination_html = '';
+		if ( $pagination_enabled && $total_pages > 1 ) {
+			$pagination_base  = add_query_arg( $page_key, '%#%', remove_query_arg( $page_key ) );
+			$pagination_html = paginate_links( array(
+				'base'      => $pagination_base,
+				'format'    => '',
+				'current'   => min( $current_page, $total_pages ),
+				'total'     => $total_pages,
+				'type'      => 'list',
+				'prev_text' => __( '← Попередня', 'ua-category-posts-grid' ),
+				'next_text' => __( 'Наступна →', 'ua-category-posts-grid' ),
+			) );
+		}
 
 		if ( ! $is_preview ) {
 			self::enqueue_assets( $needs_ajax );
