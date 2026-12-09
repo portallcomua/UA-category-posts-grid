@@ -4,7 +4,7 @@ Tags: posts grid, category posts, shortcode, ajax load more, pagination, respons
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -49,6 +49,12 @@ Responsive post grids with custom shortcodes, configurable cards, excerpts, numb
 3. Приклад адаптивної сітки з кнопкою AJAX-підвантаження на сайті.
 
 == Changelog ==
+
+= 2.1.2 =
+* The Load More checkbox now directly controls AJAX appending; disabling it shows numbered pagination.
+* Simplified the settings UI and clarified the behavior in Ukrainian and English.
+
+
 
 = 2.1.1 =
 * The Load More checkbox now enables true AJAX appending without page navigation.
