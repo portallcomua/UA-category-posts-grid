@@ -71,19 +71,22 @@ class UACPG_Settings_Page {
 
 			<?php if ( 'license' === $tab && ! $is_wporg ) : ?>
 				<div class="uacpg-settings-card" style="max-width:780px;background:#fff;border:1px solid #dcdcde;padding:24px;margin-top:20px;">
-					<h2><?php esc_html_e( 'Підключення до Freemius по посиланню (без SDK)', 'ua-category-posts-grid' ); ?></h2>
-					<p class="description">
-						<?php esc_html_e( 'Плагін не містить важкого Freemius SDK. Покупка відбувається за прямим посиланням Freemius Checkout, а активація ключа — легким REST-запитом або переходом за посиланням активації.', 'ua-category-posts-grid' ); ?>
-					</p>
-
-					<p style="margin:16px 0;">
-						<strong><?php esc_html_e( 'Статус Pro:', 'ua-category-posts-grid' ); ?></strong>
-						<?php if ( $is_pro ) : ?>
-							<span style="color:#059669;font-weight:600;"><?php esc_html_e( 'Активно', 'ua-category-posts-grid' ); ?></span>
-							<?php if ( ! empty( $license_data['activated_at'] ) ) : ?>
-								<small>(<?php echo esc_html( $license_data['activated_at'] ); ?>)</small>
-							<?php endif; ?>
+					<h2><?php esc_html_e( 'PRO та оплата через UA Project Manager', 'ua-category-posts-grid' ); ?></h2>
+					<p><?php esc_html_e( 'Керування тарифом, Freemius, Privat Konvert та білим списком виконується централізовано в UA Project Manager → Pay Box. Дані оплати й секретні ключі не зберігаються в цьому плагіні.', 'ua-category-posts-grid' ); ?></p>
+					<p><strong><?php esc_html_e( 'Статус PRO:', 'ua-category-posts-grid' ); ?></strong>
+						<?php if ( uacpg_is_pro() ) : ?>
+							<span style="color:#16803c;font-weight:600;"><?php esc_html_e( 'Активний', 'ua-category-posts-grid' ); ?></span>
 						<?php else : ?>
+							<span><?php esc_html_e( 'Не активовано на цьому сайті', 'ua-category-posts-grid' ); ?></span>
+						<?php endif; ?>
+					</p>
+					<?php if ( class_exists( 'UACPG_PayBox' ) && UACPG_PayBox::freemius_url() ) : ?>
+						<p><a class="button button-primary" href="<?php echo esc_url( UACPG_PayBox::freemius_url() ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Придбати PRO через Freemius', 'ua-category-posts-grid' ); ?></a></p>
+					<?php endif; ?>
+					<p class="description"><?php esc_html_e( 'Кнопка Privat Konvert у цій адмінці не відображається. Цей спосіб оплати використовується лише за окремою домовленістю.', 'ua-category-posts-grid' ); ?></p>
+					<p><a href="https://uaserver.pp.ua/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'UAServer — усі проєкти', 'ua-category-posts-grid' ); ?></a></p>
+				</div>
+			<?php else : ?>
 							<span style="color:#6b7280;"><?php esc_html_e( 'Базова версія (Free)', 'ua-category-posts-grid' ); ?></span>
 						<?php endif; ?>
 					</p>
@@ -154,34 +157,10 @@ class UACPG_Settings_Page {
 							</td>
 						</tr>
 
-						<?php if ( ! $is_wporg ) : ?>
+						<?php if ( $is_wporg ) : ?>
 							<tr>
-								<th><label for="uacpg_fs_product_id"><?php esc_html_e( 'Freemius Product ID', 'ua-category-posts-grid' ); ?></label></th>
-								<td>
-									<input type="text" name="global[freemius_product_id]" id="uacpg_fs_product_id" value="<?php echo esc_attr( $settings['freemius_product_id'] ?? '' ); ?>" class="regular-text" placeholder="12345" />
-								</td>
-							</tr>
-							<tr>
-								<th><label for="uacpg_fs_plan_id"><?php esc_html_e( 'Freemius Plan ID', 'ua-category-posts-grid' ); ?></label></th>
-								<td>
-									<input type="text" name="global[freemius_plan_id]" id="uacpg_fs_plan_id" value="<?php echo esc_attr( $settings['freemius_plan_id'] ?? '' ); ?>" class="regular-text" placeholder="67890" />
-								</td>
-							</tr>
-							<tr>
-								<th><label for="uacpg_fs_checkout"><?php esc_html_e( 'Власне посилання Freemius Checkout', 'ua-category-posts-grid' ); ?></label></th>
-								<td>
-									<input type="url" name="global[freemius_checkout]" id="uacpg_fs_checkout" value="<?php echo esc_attr( $settings['freemius_checkout'] ?? '' ); ?>" class="regular-text" placeholder="https://checkout.freemius.com/plugin/..." />
-									<p class="description"><?php esc_html_e( 'Якщо вказано, кнопка «Активувати Pro» відкриватиме це посилання напряму.', 'ua-category-posts-grid' ); ?></p>
-								</td>
-							</tr>
-						<?php else : ?>
-							<tr>
-								<th><?php esc_html_e( 'Pro версія', 'ua-category-posts-grid' ); ?></th>
-								<td>
-									<a href="<?php echo esc_url( $checkout_url ); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary">
-										<?php esc_html_e( 'Дізнатися про Pro можливості', 'ua-category-posts-grid' ); ?>
-									</a>
-								</td>
+								<th><?php esc_html_e( 'PRO версія', 'ua-category-posts-grid' ); ?></th>
+								<td><a href="https://uaserver.pp.ua/" target="_blank" rel="noopener noreferrer" class="button button-secondary"><?php esc_html_e( 'Можливості PRO', 'ua-category-posts-grid' ); ?></a></td>
 							</tr>
 						<?php endif; ?>
 
@@ -222,9 +201,6 @@ class UACPG_Settings_Page {
 			'default_placeholder' => esc_url_raw( $raw['default_placeholder'] ?? '' ),
 			'cache_ttl'           => absint( $raw['cache_ttl'] ?? 0 ),
 			'delete_on_uninstall' => ! empty( $raw['delete_on_uninstall'] ) ? 1 : 0,
-			'freemius_product_id' => sanitize_text_field( $raw['freemius_product_id'] ?? ( $old['freemius_product_id'] ?? '' ) ),
-			'freemius_plan_id'    => sanitize_text_field( $raw['freemius_plan_id'] ?? ( $old['freemius_plan_id'] ?? '' ) ),
-			'freemius_checkout'   => esc_url_raw( $raw['freemius_checkout'] ?? ( $old['freemius_checkout'] ?? '' ) ),
 		);
 
 		update_option( 'uacpg_global_settings', $clean );
