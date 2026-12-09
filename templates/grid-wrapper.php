@@ -39,7 +39,7 @@ $view_all_align    = $settings['view_all_align'] ?? 'center';
 $view_all_text     = $settings['view_all_text'] ?? __( 'Дивитись всі', 'ua-category-posts-grid' );
 $show_header_row   = ! empty( $settings['section_title_show'] ) && ! empty( $settings['section_title'] );
 $show_btn_in_head  = $show_view_all && 'header' === $view_all_position && ! in_array( $view_all_action, array( 'ajax', 'pagination' ), true );
-$show_btn_bottom   = $show_view_all && 'pagination' !== $view_all_action && ( 'bottom' === $view_all_position || 'ajax' === $view_all_action );
+$show_btn_bottom   = $show_view_all && 'bottom' === $view_all_position;
 $title_tag         = $settings['section_title_tag'] ?? 'h2';
 ?>
 <section
@@ -88,7 +88,7 @@ $title_tag         = $settings['section_title_tag'] ?? 'h2';
 	<?php endif; ?>
 
 	<?php if ( $show_btn_bottom ) : ?>
-		<?php if ( 'ajax' === $view_all_action ) : ?>
+		<?php if ( $show_view_all ) : ?>
 			<?php if ( $has_more && $grid_id > 0 ) : ?>
 				<div class="uacpg-view-all-wrap uacpg-align-<?php echo esc_attr( $view_all_align ); ?>">
 					<button
