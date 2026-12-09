@@ -108,6 +108,7 @@ class UACPG_Admin {
 						'self'  => __( 'Це вікно', 'ua-category-posts-grid' ),
 						'blank' => __( 'Нове вікно', 'ua-category-posts-grid' ),
 						'ajax'  => __( 'AJAX знизу', 'ua-category-posts-grid' ),
+						'pagination' => __( 'Нумерована пагінація', 'ua-category-posts-grid' ),
 					);
 					$action = $settings['view_all_action'] ?? 'self';
 					echo esc_html( ( $settings['view_all_text'] ?? 'Дивитись всі' ) . ' (' . ( $map[ $action ] ?? $action ) . ')' );
@@ -170,11 +171,12 @@ class UACPG_Admin {
 			'<a href="' . esc_url( admin_url( 'edit.php?post_type=' . UACPG_CPT::POST_TYPE . '&page=uacpg-settings' ) ) . '">' . esc_html__( 'Налаштування', 'ua-category-posts-grid' ) . '</a>',
 		);
 
-		if ( ! uacpg_is_pro() ) {
-			$checkout_url = UACPG_License::get_checkout_url();
-			$custom[]     = '<a href="' . esc_url( $checkout_url ) . '" target="_blank" rel="noopener noreferrer" style="color:#059669;font-weight:600;">' . esc_html__( 'Активувати Pro', 'ua-category-posts-grid' ) . '</a>';
+		if ( ! uacpg_is_pro() && $checkout_url ) {
+			$checkout_url = class_exists( 'UACPG_PayBox' ) ? UACPG_PayBox::freemius_url() : '';
+			$custom[]     = '<a href="' . esc_url( $checkout_url ) . '" target="_blank" rel="noopener noreferrer" style="color:#059669;font-weight:600;">' . esc_html__( 'Придбати PRO', 'ua-category-posts-grid' ) . '</a>';
 		}
 
+		$custom[] = '<a href="' . esc_url( 'https://uaserver.pp.ua/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Усі проєкти', 'ua-category-posts-grid' ) . '</a>';
 		return array_merge( $custom, $links );
 	}
 }
