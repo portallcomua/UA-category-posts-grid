@@ -3,7 +3,8 @@
  * Plugin Name:       UA Category Posts Grid
  * Plugin URI:        https://github.com/portallcomua/UA-category-posts-grid
  * Description:       Конструктор адаптивних сіток записів з категорій із персональними шорткодами, гнучкими налаштуваннями карток, AJAX-розгортанням та інтеграцією Freemius без SDK.
- * Version:           2.0.1
+ * Version:           2.1.0
+ * Update URI:        https://github.com/portallcomua/UA-category-posts-grid
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Portall Dev
@@ -18,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'UACPG_VERSION', '2.0.1' );
+define( 'UACPG_VERSION', '2.1.0' );
 define( 'UACPG_FILE', __FILE__ );
 define( 'UACPG_PATH', plugin_dir_path( __FILE__ ) );
 define( 'UACPG_URL', plugin_dir_url( __FILE__ ) );
@@ -38,6 +39,9 @@ require_once UACPG_PATH . 'includes/class-uacpg-renderer.php';
 require_once UACPG_PATH . 'includes/class-uacpg-shortcode.php';
 require_once UACPG_PATH . 'includes/class-uacpg-ajax.php';
 require_once UACPG_PATH . 'includes/class-uacpg-license.php';
+require_once UACPG_PATH . 'includes/class-uacpg-paybox.php';
+require_once UACPG_PATH . 'includes/class-uacpg-advertising.php';
+require_once UACPG_PATH . 'includes/class-uacpg-language.php';
 
 if ( 'wporg' !== UACPG_EDITION && file_exists( UACPG_PATH . 'includes/class-uacpg-updater.php' ) ) {
 	require_once UACPG_PATH . 'includes/class-uacpg-updater.php';
@@ -58,7 +62,11 @@ function uacpg_is_pro() {
 	if ( 'wporg' === UACPG_EDITION ) {
 		return (bool) apply_filters( 'uacpg_is_pro', false );
 	}
-	return (bool) apply_filters( 'uacpg_is_pro', UACPG_License::is_active() );
+	$active = class_exists( 'UACPG_PayBox' ) && UACPG_PayBox::is_pro();
+	if ( ! $active && class_exists( 'UACPG_License' ) ) {
+		$active = UACPG_License::is_active(); // Preserve legacy activations during migration.
+	}
+	return (bool) apply_filters( 'uacpg_is_pro', $active );
 }
 
 /**
@@ -77,6 +85,9 @@ function uacpg_init_plugin() {
 	UACPG_Shortcode::init();
 	UACPG_AJAX::init();
 	UACPG_License::init();
+	UACPG_PayBox::init();
+	UACPG_Advertising::init();
+	UACPG_Language::init();
 
 	if ( 'wporg' !== UACPG_EDITION && class_exists( 'UACPG_Updater' ) ) {
 		UACPG_Updater::init();
