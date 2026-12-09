@@ -17,19 +17,19 @@ final class UACPG_PayBox {
 
 	public static function register_service() {
 		if ( class_exists( '\\UAPM\\PayBox\\UPB_Services' ) ) {
-			\\UAPM\\PayBox\\UPB_Services::register(
+			\UAPM\PayBox\UPB_Services::register(
 				self::SERVICE_SLUG,
 				self::SERVICE_NAME,
 				array( 'description' => 'UA Category Posts Grid PRO — розширені макети, типи записів і можливості сіток.', 'enabled' => 1 )
 			);
 		} elseif ( function_exists( '\\UAPM\\PayBox\\upb_register_service' ) ) {
-			\\UAPM\\PayBox\\upb_register_service( self::SERVICE_SLUG, self::SERVICE_NAME, array( 'description' => 'UA Category Posts Grid PRO', 'enabled' => 1 ) );
+			\UAPM\PayBox\upb_register_service( self::SERVICE_SLUG, self::SERVICE_NAME, array( 'description' => 'UA Category Posts Grid PRO', 'enabled' => 1 ) );
 		}
 	}
 
 	public static function service() {
 		if ( class_exists( '\\UAPM\\PayBox\\UPB_Services' ) ) {
-			return \\UAPM\\PayBox\\UPB_Services::by_slug( self::SERVICE_SLUG );
+			return \UAPM\PayBox\UPB_Services::by_slug( self::SERVICE_SLUG );
 		}
 		return null;
 	}
@@ -44,7 +44,7 @@ final class UACPG_PayBox {
 		if ( ! $id || ! class_exists( '\\UAPM\\PayBox\\UPB_Premium' ) ) {
 			return false;
 		}
-		$state = \\UAPM\\PayBox\\UPB_Premium::state( get_current_user_id(), $id );
+		$state = \UAPM\PayBox\UPB_Premium::state( get_current_user_id(), $id );
 		return ! empty( $state['state'] ) && in_array( $state['state'], array( 'active', 'expiring', 'unlimited' ), true );
 	}
 
@@ -54,7 +54,7 @@ final class UACPG_PayBox {
 		if ( ! $service || ! class_exists( '\\UAPM\\PayBox\\UPB_Freemius' ) ) {
 			return '';
 		}
-		return \\UAPM\\PayBox\\UPB_Freemius::checkout_url( $service );
+		return \UAPM\PayBox\UPB_Freemius::checkout_url( $service );
 	}
 
 	public static function admin_notice() {
