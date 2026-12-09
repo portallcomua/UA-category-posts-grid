@@ -56,14 +56,13 @@
 		$('input[name="uacpg[count_mode]"]').on('change', syncCountMode);
 		syncCountMode();
 
-		// Toggle View All action fields
-		function syncViewAllAction() {
-			var action = $('#uacpg_view_all_action').val() || 'self';
-			$('.uacpg-viewall-link-row').toggle(action !== 'ajax' && action !== 'pagination');
-			$('.uacpg-viewall-ajax-row').toggle(action === 'ajax');
+		// The button checkbox selects AJAX Load More; without it, frontend uses numbered pagination.
+		function syncViewAllMode() {
+			var enabled = $('input[name="uacpg[show_view_all]"]').is(':checked');
+			$('.uacpg-viewall-ajax-row').toggle(enabled);
 		}
-		$('#uacpg_view_all_action').on('change', syncViewAllAction);
-		syncViewAllAction();
+		$('input[name="uacpg[show_view_all]"]').on('change', syncViewAllMode);
+		syncViewAllMode();
 
 		// Media uploader for placeholder
 		$(document).on('click', '.uacpg-media-btn', function (e) {
