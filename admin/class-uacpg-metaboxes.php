@@ -486,34 +486,9 @@ class UACPG_Metaboxes {
 					</tr>
 
 					<tr>
-						<th><label for="uacpg_view_all_action"><?php esc_html_e( 'Дія при натисканні', 'ua-category-posts-grid' ); ?></label></th>
+						<th><?php esc_html_e( 'Режим виводу', 'ua-category-posts-grid' ); ?></th>
 						<td>
-							<select name="uacpg[view_all_action]" id="uacpg_view_all_action">
-								<option value="self" <?php selected( $s['view_all_action'], 'self' ); ?>><?php esc_html_e( 'Відкрити посилання в цьому ж вікні (_self)', 'ua-category-posts-grid' ); ?></option>
-								<option value="blank" <?php selected( $s['view_all_action'], 'blank' ); ?>><?php esc_html_e( 'Відкрити посилання в новому вікні (_blank)', 'ua-category-posts-grid' ); ?></option>
-								<option value="ajax" <?php selected( $s['view_all_action'], 'ajax' ); ?>><?php esc_html_e( 'Дивитись далі — довантажувати порціями без перезавантаження', 'ua-category-posts-grid' ); ?></option>
-								<option value="pagination" <?php selected( $s['view_all_action'], 'pagination' ); ?>><?php esc_html_e( 'Нумерована пагінація (перехід між сторінками)', 'ua-category-posts-grid' ); ?></option>
-							</select>
-						</td>
-					</tr>
-
-					<tr class="uacpg-viewall-link-row">
-						<th><?php esc_html_e( 'Куди веде посилання', 'ua-category-posts-grid' ); ?></th>
-						<td>
-							<select name="uacpg[view_all_url_mode]" id="uacpg_view_all_url_mode">
-								<option value="auto" <?php selected( $s['view_all_url_mode'], 'auto' ); ?>><?php esc_html_e( 'Автоматично (сторінка записів WordPress, якщо задана; інакше архів категорії)', 'ua-category-posts-grid' ); ?></option>
-								<option value="custom" <?php selected( $s['view_all_url_mode'], 'custom' ); ?>><?php esc_html_e( 'Власний URL', 'ua-category-posts-grid' ); ?></option>
-							</select>
-							<input type="url" name="uacpg[view_all_custom_url]" value="<?php echo esc_attr( $s['view_all_custom_url'] ); ?>" class="regular-text" style="margin-top:8px;display:block;" placeholder="https://site.com/category/news/" />
-							<div class="uacpg-subgrid" style="margin-top:8px;">
-								<label>
-									<?php esc_html_e( 'Розташування:', 'ua-category-posts-grid' ); ?>
-									<select name="uacpg[view_all_position]">
-										<option value="bottom" <?php selected( $s['view_all_position'], 'bottom' ); ?>><?php esc_html_e( 'Під сіткою', 'ua-category-posts-grid' ); ?></option>
-										<option value="header" <?php selected( $s['view_all_position'], 'header' ); ?>><?php esc_html_e( 'У шапці справа від заголовка', 'ua-category-posts-grid' ); ?></option>
-									</select>
-								</label>
-							</div>
+							<p class="description"><?php esc_html_e( 'Якщо загальну кнопку увімкнено — вона працює як AJAX Load More і додає наступні записи без перезавантаження. Якщо кнопку вимкнено — замість неї показується нумерована пагінація.', 'ua-category-posts-grid' ); ?></p>
 						</td>
 					</tr>
 
