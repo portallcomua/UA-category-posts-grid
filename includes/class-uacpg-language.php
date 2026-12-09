@@ -88,6 +88,8 @@ final class UACPG_Language {
 		'Загальна кнопка «Дивитись всі»' => 'Global View All button',
 		'Показувати загальну кнопку' => 'Show global button',
 		'Назва кнопки' => 'Button label',
+		'Режим виводу' => 'Display mode',
+		'Якщо загальну кнопку увімкнено — вона працює як AJAX Load More і додає наступні записи без перезавантаження. Якщо кнопку вимкнено — замість неї показується нумерована пагінація.' => 'When the global button is enabled, it works as AJAX Load More and appends posts without reloading. When disabled, numbered pagination is shown instead.',
 		'Дія при натисканні' => 'Action on click',
 		'Відкрити посилання в цьому ж вікні (_self)' => 'Open link in the same window (_self)',
 		'Відкрити посилання в новому вікні (_blank)' => 'Open link in a new window (_blank)',
