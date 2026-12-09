@@ -28,7 +28,7 @@ class UACPG_Query {
 		$extra_offset  = absint( $runtime['offset_extra'] ?? 0 );
 		$total_offset  = $base_offset + $extra_offset;
 
-		$need_found_rows = ! empty( $runtime['need_found_rows'] ) || ( 'ajax' === ( $settings['view_all_action'] ?? 'self' ) && ! empty( $settings['show_view_all'] ) );
+		$need_found_rows = ! empty( $runtime['need_found_rows'] ) || ( in_array( ( $settings['view_all_action'] ?? 'self' ), array( 'ajax', 'pagination' ), true ) && ! empty( $settings['show_view_all'] ) );
 
 		$post_type = ! empty( $settings['post_type'] ) ? sanitize_key( $settings['post_type'] ) : 'post';
 		if ( 'post' !== $post_type && ! uacpg_is_pro() ) {

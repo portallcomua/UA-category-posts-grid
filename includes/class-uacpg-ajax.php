@@ -87,8 +87,8 @@ class UACPG_AJAX {
 			? array_values( array_filter( array_map( 'absint', $params['loaded_ids'] ) ) )
 			: array();
 
-		$load_mode = $settings['ajax_load_mode'] ?? 'batch';
-		$limit     = ( 'all' === $load_mode ) ? 50 : max( 1, min( 50, absint( $settings['ajax_step'] ?? 6 ) ) );
+		// Use the same per-page count as the initial grid; each click loads one equal batch.
+		$limit = UACPG_CPT::get_initial_posts_count( $settings );
 
 		$runtime = array(
 			'offset_extra'    => ( 'rand' === $settings['orderby'] ) ? 0 : $offset,

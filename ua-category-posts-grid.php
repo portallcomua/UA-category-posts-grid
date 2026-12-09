@@ -3,7 +3,7 @@
  * Plugin Name:       UA Category Posts Grid
  * Plugin URI:        https://github.com/portallcomua/UA-category-posts-grid
  * Description:       Конструктор адаптивних сіток записів з категорій із персональними шорткодами, гнучкими налаштуваннями карток, AJAX-розгортанням та інтеграцією Freemius без SDK.
- * Version:           2.0.0
+ * Version:           2.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Portall Dev
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'UACPG_VERSION', '2.0.0' );
+define( 'UACPG_VERSION', '2.0.1' );
 define( 'UACPG_FILE', __FILE__ );
 define( 'UACPG_PATH', plugin_dir_path( __FILE__ ) );
 define( 'UACPG_URL', plugin_dir_url( __FILE__ ) );

@@ -264,11 +264,11 @@ class UACPG_CPT {
 		$clean['view_all_position']   = in_array( $raw['view_all_position'] ?? 'bottom', array( 'bottom', 'header' ), true ) ? $raw['view_all_position'] : 'bottom';
 		$clean['view_all_align']      = in_array( $raw['view_all_align'] ?? 'center', array( 'left', 'center', 'right', 'full' ), true ) ? $raw['view_all_align'] : 'center';
 		$clean['view_all_text']       = sanitize_text_field( $raw['view_all_text'] ?? $defaults['view_all_text'] );
-		$clean['view_all_action']     = in_array( $raw['view_all_action'] ?? 'self', array( 'self', 'blank', 'ajax' ), true ) ? $raw['view_all_action'] : 'self';
+		$clean['view_all_action']     = in_array( $raw['view_all_action'] ?? 'self', array( 'self', 'blank', 'ajax', 'pagination' ), true ) ? $raw['view_all_action'] : 'self';
 		$clean['view_all_url_mode']   = in_array( $raw['view_all_url_mode'] ?? 'auto', array( 'auto', 'custom' ), true ) ? $raw['view_all_url_mode'] : 'auto';
 		$clean['view_all_custom_url'] = esc_url_raw( $raw['view_all_custom_url'] ?? '' );
 		$clean['ajax_load_mode']      = in_array( $raw['ajax_load_mode'] ?? 'batch', array( 'batch', 'all' ), true ) ? $raw['ajax_load_mode'] : 'batch';
-		$clean['ajax_step']           = max( 1, min( 50, absint( $raw['ajax_step'] ?? $defaults['ajax_step'] ) ) );
+		$clean['ajax_step']           = $clean['posts_count']; // Backward-compatible legacy field; batch size follows the shared count setting.
 		$clean['ajax_loading_text']   = sanitize_text_field( $raw['ajax_loading_text'] ?? $defaults['ajax_loading_text'] );
 		$clean['ajax_end_behavior']   = in_array( $raw['ajax_end_behavior'] ?? 'hide', array( 'hide', 'message' ), true ) ? $raw['ajax_end_behavior'] : 'hide';
 		$clean['ajax_end_text']       = sanitize_text_field( $raw['ajax_end_text'] ?? $defaults['ajax_end_text'] );

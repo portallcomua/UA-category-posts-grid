@@ -38,7 +38,7 @@ $view_all_position = $settings['view_all_position'] ?? 'bottom';
 $view_all_align    = $settings['view_all_align'] ?? 'center';
 $view_all_text     = $settings['view_all_text'] ?? __( 'Дивитись всі', 'ua-category-posts-grid' );
 $show_header_row   = ! empty( $settings['section_title_show'] ) && ! empty( $settings['section_title'] );
-$show_btn_in_head  = $show_view_all && 'header' === $view_all_position && 'ajax' !== $view_all_action;
+$show_btn_in_head  = $show_view_all && 'header' === $view_all_position && ! in_array( $view_all_action, array( 'ajax', 'pagination' ), true );
 $show_btn_bottom   = $show_view_all && ( 'bottom' === $view_all_position || 'ajax' === $view_all_action );
 $title_tag         = $settings['section_title_tag'] ?? 'h2';
 ?>
@@ -80,6 +80,12 @@ $title_tag         = $settings['section_title_tag'] ?? 'h2';
 	<div class="uacpg-grid" aria-live="polite">
 		<?php echo $cards_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside card-item.php ?>
 	</div>
+
+	<?php if ( ! empty( $pagination_html ) ) : ?>
+		<nav class="uacpg-pagination" aria-label="<?php esc_attr_e( 'Навігація сторінками записів', 'ua-category-posts-grid' ); ?>">
+			<?php echo wp_kses_post( $pagination_html ); ?>
+		</nav>
+	<?php endif; ?>
 
 	<?php if ( $show_btn_bottom ) : ?>
 		<?php if ( 'ajax' === $view_all_action ) : ?>

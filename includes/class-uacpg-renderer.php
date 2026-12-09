@@ -117,7 +117,15 @@ class UACPG_Renderer {
 			}
 		}
 
-		$query = UACPG_Query::run( $settings );
+		$pagination_enabled = ! empty( $settings['show_view_all'] ) && 'pagination' === ( $settings['view_all_action'] ?? 'self' ) && $grid_id > 0;
+		$page_key           = 'uacpg_page_' . $grid_id;
+		$current_page       = $pagination_enabled ? max( 1, absint( wp_unslash( $_GET[ $page_key ] ?? 1 ) ) ) : 1;
+		$initial_count      = UACPG_CPT::get_initial_posts_count( $settings );
+		$query_runtime      = array(
+			'need_found_rows' => $pagination_enabled,
+			'offset_extra'    => $pagination_enabled ? ( $current_page - 1 ) * $initial_count : 0,
+		);
+		$query = UACPG_Query::run( $settings, $query_runtime );
 
 		if ( ! $query->have_posts() ) {
 			wp_reset_postdata();
@@ -128,7 +136,6 @@ class UACPG_Renderer {
 			return '<div class="uacpg-empty">' . esc_html( $settings['empty_text'] ) . '</div>';
 		}
 
-		$initial_count  = UACPG_CPT::get_initial_posts_count( $settings );
 		$base_offset    = absint( $settings['offset'] ?? 0 );
 		$total_found    = max( 0, absint( $query->found_posts ) - $base_offset );
 		$loaded_ids     = array();
@@ -142,7 +149,7 @@ class UACPG_Renderer {
 		}
 		wp_reset_postdata();
 
-		$has_more   = ( 'ajax' === $settings['view_all_action'] ) && ( $total_found > count( $loaded_ids ) );
+		$needs_ajax = ! $is_preview && ! empty( $settings['show_view_all'] ) && 'ajax' === $settings['view_all_action'] && $grid_id > 0 && $has_more;
 		$needs_ajax = ! $is_preview && ! empty( $settings['show_view_all'] ) && 'ajax' === $settings['view_all_action'] && $grid_id > 0 && $has_more;
 
 		if ( ! $is_preview ) {
@@ -266,17 +273,18 @@ class UACPG_Renderer {
 			return $settings['view_all_custom_url'];
 		}
 
+		// Prefer the configured blog/posts page over a category archive.
+		$posts_page_id = get_option( 'page_for_posts' );
+		if ( $posts_page_id ) {
+			return get_permalink( $posts_page_id );
+		}
+
 		if ( ! empty( $settings['categories'] ) && is_array( $settings['categories'] ) ) {
 			$first_cat = absint( $settings['categories'][0] );
 			$link      = get_category_link( $first_cat );
 			if ( ! is_wp_error( $link ) && $link ) {
 				return $link;
 			}
-		}
-
-		$posts_page_id = get_option( 'page_for_posts' );
-		if ( $posts_page_id ) {
-			return get_permalink( $posts_page_id );
 		}
 
 		return home_url( '/' );

@@ -172,7 +172,7 @@ class UACPG_Metaboxes {
 									<input type="number" name="uacpg[rows]" min="1" max="20" value="<?php echo esc_attr( $s['rows'] ); ?>" class="small-text" />
 								</label>
 								<label class="uacpg-only-exact">
-									<?php esc_html_e( 'Загальна к-сть записів:', 'ua-category-posts-grid' ); ?>
+									<?php esc_html_e( 'Кількість на сторінку:', 'ua-category-posts-grid' ); ?>
 									<input type="number" name="uacpg[posts_count]" min="1" max="100" value="<?php echo esc_attr( $s['posts_count'] ); ?>" class="small-text" />
 								</label>
 								<label>
@@ -491,7 +491,8 @@ class UACPG_Metaboxes {
 							<select name="uacpg[view_all_action]" id="uacpg_view_all_action">
 								<option value="self" <?php selected( $s['view_all_action'], 'self' ); ?>><?php esc_html_e( 'Відкрити посилання в цьому ж вікні (_self)', 'ua-category-posts-grid' ); ?></option>
 								<option value="blank" <?php selected( $s['view_all_action'], 'blank' ); ?>><?php esc_html_e( 'Відкрити посилання в новому вікні (_blank)', 'ua-category-posts-grid' ); ?></option>
-								<option value="ajax" <?php selected( $s['view_all_action'], 'ajax' ); ?>><?php esc_html_e( 'Розгортати записи AJAX-ом знизу (без перезавантаження)', 'ua-category-posts-grid' ); ?></option>
+								<option value="ajax" <?php selected( $s['view_all_action'], 'ajax' ); ?>><?php esc_html_e( 'Дивитись далі — довантажувати порціями без перезавантаження', 'ua-category-posts-grid' ); ?></option>
+								<option value="pagination" <?php selected( $s['view_all_action'], 'pagination' ); ?>><?php esc_html_e( 'Нумерована пагінація (перехід між сторінками)', 'ua-category-posts-grid' ); ?></option>
 							</select>
 						</td>
 					</tr>
@@ -500,7 +501,7 @@ class UACPG_Metaboxes {
 						<th><?php esc_html_e( 'Куди веде посилання', 'ua-category-posts-grid' ); ?></th>
 						<td>
 							<select name="uacpg[view_all_url_mode]" id="uacpg_view_all_url_mode">
-								<option value="auto" <?php selected( $s['view_all_url_mode'], 'auto' ); ?>><?php esc_html_e( 'Автоматично (архів першої обраної категорії)', 'ua-category-posts-grid' ); ?></option>
+								<option value="auto" <?php selected( $s['view_all_url_mode'], 'auto' ); ?>><?php esc_html_e( 'Автоматично (сторінка записів WordPress, якщо задана; інакше архів категорії)', 'ua-category-posts-grid' ); ?></option>
 								<option value="custom" <?php selected( $s['view_all_url_mode'], 'custom' ); ?>><?php esc_html_e( 'Власний URL', 'ua-category-posts-grid' ); ?></option>
 							</select>
 							<input type="url" name="uacpg[view_all_custom_url]" value="<?php echo esc_attr( $s['view_all_custom_url'] ); ?>" class="regular-text" style="margin-top:8px;display:block;" placeholder="https://site.com/category/news/" />
@@ -520,17 +521,7 @@ class UACPG_Metaboxes {
 						<th><?php esc_html_e( 'Налаштування AJAX-розгортання', 'ua-category-posts-grid' ); ?></th>
 						<td>
 							<div class="uacpg-subgrid">
-								<label>
-									<?php esc_html_e( 'Режим підвантаження:', 'ua-category-posts-grid' ); ?>
-									<select name="uacpg[ajax_load_mode]">
-										<option value="batch" <?php selected( $s['ajax_load_mode'], 'batch' ); ?>><?php esc_html_e( 'Довантажувати порціями', 'ua-category-posts-grid' ); ?></option>
-										<option value="all" <?php selected( $s['ajax_load_mode'], 'all' ); ?>><?php esc_html_e( 'Розгорнути всі решту одразу', 'ua-category-posts-grid' ); ?></option>
-									</select>
-								</label>
-								<label>
-									<?php esc_html_e( 'К-сть записів за клік:', 'ua-category-posts-grid' ); ?>
-									<input type="number" name="uacpg[ajax_step]" min="1" max="50" value="<?php echo esc_attr( $s['ajax_step'] ); ?>" class="small-text" />
-								</label>
+								<p class="description"><?php esc_html_e( 'Кількість записів за одне натискання дорівнює значенню «Кількість на сторінку» у вкладці «Запит і категорії».', 'ua-category-posts-grid' ); ?></p>
 								<label>
 									<?php esc_html_e( 'Текст під час запиту:', 'ua-category-posts-grid' ); ?>
 									<input type="text" name="uacpg[ajax_loading_text]" value="<?php echo esc_attr( $s['ajax_loading_text'] ); ?>" class="regular-text" />
