@@ -41,6 +41,17 @@ jobs:
           sed -i "/class-uacpg-updater.php/d" ua-category-posts-grid.php
           rm -f includes/class-uacpg-license.php includes/class-uacpg-paybox.php includes/class-uacpg-advertising.php includes/class-uacpg-updater.php
           sed -i "/Update URI:/d" ua-category-posts-grid.php
+          # Strip the legacy license action handler as well as its UI and implementation.
+          python3 - <<'PY'
+          p = "admin/class-uacpg-settings-page.php"
+          s = open(p, encoding="utf-8").read()
+          s = s.replace("\\t\\tadd_action( 'admin_post_uacpg_license_action', array( __CLASS__, 'handle_license_action' ) );\\n", "")
+          marker = "\\n\\tpublic static function handle_license_action()"
+          pos = s.find(marker)
+          if pos >= 0:
+              s = s[:pos] + "\\n}\\n"
+          open(p, "w", encoding="utf-8").write(s)
+          PY
           cd ..
           zip -qr "../ua-category-posts-grid-free-${{ steps.meta.outputs.version }}.zip" ua-category-posts-grid
 
