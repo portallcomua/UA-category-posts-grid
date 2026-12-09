@@ -38,7 +38,6 @@ jobs:
           sed -i "/class-uacpg-license.php/d" ua-category-posts-grid.php
           sed -i "/class-uacpg-paybox.php/d" ua-category-posts-grid.php
           sed -i "/class-uacpg-advertising.php/d" ua-category-posts-grid.php
-          sed -i "/class-uacpg-updater.php/d" ua-category-posts-grid.php
           rm -f includes/class-uacpg-license.php includes/class-uacpg-paybox.php includes/class-uacpg-advertising.php includes/class-uacpg-updater.php
           sed -i "/Update URI:/d" ua-category-posts-grid.php
           # Strip the legacy license action handler as well as its UI and implementation.
