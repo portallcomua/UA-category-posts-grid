@@ -163,7 +163,7 @@ class UACPG_Metaboxes {
 							</label>
 							<label>
 								<input type="radio" name="uacpg[count_mode]" value="exact" <?php checked( $s['count_mode'], 'exact' ); ?> class="uacpg-count-mode-radio" />
-								<?php esc_html_e( 'Точна кількість записів', 'ua-category-posts-grid' ); ?>
+								<?php esc_html_e( 'Точна кількість записів (на сторінку / одне AJAX-натискання)', 'ua-category-posts-grid' ); ?>
 							</label>
 
 							<div class="uacpg-inline-fields" style="margin-top:10px;">
