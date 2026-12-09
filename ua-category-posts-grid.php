@@ -7,8 +7,8 @@
  * Update URI:        https://github.com/portallcomua/UA-category-posts-grid
  * Requires at least: 6.0
  * Requires PHP:      7.4
- * Author:            Portall Dev
- * Author URI:        https://github.com/portallcomua
+ * Author:            UAServer
+ * Author URI:        https://uaserver.pp.ua/
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       ua-category-posts-grid
@@ -84,8 +84,8 @@ function uacpg_init_plugin() {
 	UACPG_Renderer::init();
 	UACPG_Shortcode::init();
 	UACPG_AJAX::init();
-	UACPG_License::init();
 	if ( 'wporg' !== UACPG_EDITION ) {
+		UACPG_License::init();
 		UACPG_PayBox::init();
 		UACPG_Advertising::init();
 	}
@@ -117,9 +117,6 @@ function uacpg_activate_plugin() {
 				'default_placeholder' => '',
 				'cache_ttl'           => 0,
 				'delete_on_uninstall' => 0,
-				'freemius_product_id' => '',
-				'freemius_plan_id'    => '',
-				'freemius_checkout'   => '',
 			)
 		);
 	}
