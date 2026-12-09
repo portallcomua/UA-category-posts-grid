@@ -1,14 +1,14 @@
 === UA Category Posts Grid ===
 Contributors: portallcomua
-Tags: posts grid, category posts, shortcode, ajax load more, responsive grid
+Tags: posts grid, category posts, shortcode, ajax load more, pagination, responsive grid
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Конструктор адаптивних сіток записів з категорій із власними шорткодами, точним налаштуванням карток, обрізкою по символах та AJAX-підвантаженням.
+Responsive post grids with custom shortcodes, configurable cards, excerpts, numbered pagination and AJAX load more. / Адаптивні сітки записів із шорткодами, налаштуванням карток, пагінацією та AJAX-довантаженням.
 
 == Description ==
 
@@ -19,7 +19,9 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 * **Гнучка сітка:** налаштування кількості стовпців окремо для Desktop, Tablet і Mobile, кількості рядків або точної кількості записів, відступів (`gap`) та 3 макети карток (вертикальна, горизонтальна, оверлей).
 * **Керування елементами картки:** показ/приховування головного фото (пропорції, розмір, заглушка), заголовка (тег `h2`–`div`, обмеження рядків), опису з коректною UTF-8 обрізкою за **кількістю символів**, бейджів категорій, дати та автора.
 * **Кнопка «Читати далі»:** власний текст кнопки, стиль (заливка, контур, посилання), відкриття в поточному (`_self`) або новому (`_blank`) вікні.
-* **Загальна кнопка «Дивитись всі»:** власний текст і позиція, перехід на архів категорії чи довільний URL (у поточному або новому вікні) або **плавне AJAX-розгортання знизу** без перезавантаження сторінки.
+* **Навігація:** нумерована пагінація або **AJAX «Дивитись далі»** з довантаженням однакових порцій без перезавантаження сторінки.
+* **Автоматичне посилання:** розпізнає сторінку записів WordPress або сторінку `/blog/`.
+* **UAServer PRO:** централізована активація через UA Project Manager / Pay Box; Freemius і Privat Konvert керуються в одному місці.
 * **Оптимізація та сумісність:** CSS і JS підключаються лише на сторінках зі шорткодом, підтримується зворотна сумісність із `[category_posts]`, Gutenberg-блок та перевизначення шаблонів у темі.
 
 == Installation ==
