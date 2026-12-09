@@ -49,8 +49,8 @@ jobs:
           marker = "public static function handle_license_action()"
           pos = s.find(marker)
           if pos >= 0:
-              start = s.rfind("\\n\\t", 0, pos)
-              s = s[:start] + "\\n}\\n"
+              start = s.rfind("\n\t", 0, pos)
+              s = s[:start] + "\n}\n"
           open(p, "w", encoding="utf-8").write(s)
           PY
           cd ..
