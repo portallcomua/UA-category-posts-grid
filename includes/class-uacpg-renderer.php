@@ -102,7 +102,9 @@ class UACPG_Renderer {
 			$settings = UACPG_CPT::sanitize_settings( $merged );
 		}
 
-		$pagination_enabled = ! empty( $settings['show_view_all'] ) && 'pagination' === ( $settings['view_all_action'] ?? 'self' ) && $grid_id > 0;
+		$show_view_all     = ! empty( $settings['show_view_all'] );
+		// The checkbox controls the mode: enabled = AJAX Load More; disabled = numbered pagination.
+		$pagination_enabled = ! $show_view_all && $grid_id > 0;
 		$page_key           = 'uacpg_page_' . $grid_id;
 		$current_page       = $pagination_enabled ? max( 1, absint( wp_unslash( $_GET[ $page_key ] ?? 1 ) ) ) : 1;
 		$initial_count      = UACPG_CPT::get_initial_posts_count( $settings );
@@ -123,7 +125,7 @@ class UACPG_Renderer {
 		}
 
 		$query_runtime = array(
-			'need_found_rows' => $pagination_enabled,
+			'need_found_rows' => $pagination_enabled || $show_view_all,
 			'offset_extra'    => $pagination_enabled ? ( $current_page - 1 ) * $initial_count : 0,
 		);
 		$query = UACPG_Query::run( $settings, $query_runtime );
@@ -150,8 +152,8 @@ class UACPG_Renderer {
 		}
 		wp_reset_postdata();
 
-		$has_more   = ( 'ajax' === $settings['view_all_action'] ) && ( $total_found > count( $loaded_ids ) );
-		$needs_ajax = ! $is_preview && ! empty( $settings['show_view_all'] ) && 'ajax' === $settings['view_all_action'] && $grid_id > 0 && $has_more;
+		$has_more   = $show_view_all && ( $total_found > count( $loaded_ids ) );
+		$needs_ajax = ! $is_preview && $show_view_all && $grid_id > 0 && $has_more;
 
 		$total_pages    = $pagination_enabled ? max( 1, (int) ceil( $total_found / $initial_count ) ) : 1;
 		$pagination_html = '';
