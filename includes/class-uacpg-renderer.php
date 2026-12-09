@@ -295,6 +295,12 @@ class UACPG_Renderer {
 			return get_permalink( $posts_page_id );
 		}
 
+		// Many sites use a normal page with the "blog" slug and embed this grid there.
+		$blog_page = get_page_by_path( 'blog', OBJECT, 'page' );
+		if ( $blog_page instanceof WP_Post ) {
+			return get_permalink( $blog_page );
+		}
+
 		if ( ! empty( $settings['categories'] ) && is_array( $settings['categories'] ) ) {
 			$first_cat = absint( $settings['categories'][0] );
 			$link      = get_category_link( $first_cat );
