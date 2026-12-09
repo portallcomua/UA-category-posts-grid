@@ -34,10 +34,10 @@ class UACPG_Settings_Page {
 
 		$tab          = sanitize_key( $_GET['tab'] ?? 'general' );
 		$settings     = get_option( 'uacpg_global_settings', array() );
-		$license_data = UACPG_License::get_license_data();
+		$license_data = array();
 		$is_pro       = uacpg_is_pro();
 		$is_wporg     = ( 'wporg' === UACPG_EDITION );
-		$checkout_url = UACPG_License::get_checkout_url();
+		$checkout_url = '';
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'UA Category Posts Grid — Налаштування', 'ua-category-posts-grid' ); ?></h1>
