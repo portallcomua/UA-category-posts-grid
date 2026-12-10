@@ -171,8 +171,8 @@ class UACPG_Admin {
 			'<a href="' . esc_url( admin_url( 'edit.php?post_type=' . UACPG_CPT::POST_TYPE . '&page=uacpg-settings' ) ) . '">' . esc_html__( 'Налаштування', 'ua-category-posts-grid' ) . '</a>',
 		);
 
+		$checkout_url = class_exists( 'UACPG_PayBox' ) ? UACPG_PayBox::freemius_url() : '';
 		if ( ! uacpg_is_pro() && $checkout_url ) {
-			$checkout_url = class_exists( 'UACPG_PayBox' ) ? UACPG_PayBox::freemius_url() : '';
 			$custom[]     = '<a href="' . esc_url( $checkout_url ) . '" target="_blank" rel="noopener noreferrer" style="color:#059669;font-weight:600;">' . esc_html__( 'Придбати PRO', 'ua-category-posts-grid' ) . '</a>';
 		}
 
