@@ -4,7 +4,7 @@ Tags: posts grid, category posts, shortcode, ajax load more, pagination, respons
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 2.1.2
+Stable tag: 2.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,29 +50,30 @@ Responsive post grids with custom shortcodes, configurable cards, excerpts, numb
 
 == Changelog ==
 
+= 2.1.3 =
+* Explicitly initialize the Freemius checkout URL before rendering plugin action links to prevent undefined-variable warnings.
+* Guard the checkout URL call when the Pay Box bridge is unavailable.
+
 = 2.1.2 =
 * The Load More checkbox now directly controls AJAX appending; disabling it shows numbered pagination.
 * Simplified the settings UI and clarified the behavior in Ukrainian and English.
-
-
 
 = 2.1.1 =
 * The Load More checkbox now enables true AJAX appending without page navigation.
 * Disabling the button switches to numbered pagination.
 
-
-
 = 2.0.0 =
 * Повна модульна переробка плагіна.
-* Додано конструктор варіантів виводу (пресетів) з персональними шорткодами `[ua_posts_grid id="..."]`.
+* Додано конструктор варіантів виводу (пресетів) з персональними шорткодами `[ua_posts_grid id="123"]`.
 * Додано налаштування елементів картки, точну обрізку опису в символах (UTF-8), мета-дані та 3 макети карток.
 * Додано кнопку «Дивитись всі» з вибором дії: поточне вікно, нове вікно або AJAX-розгортання знизу.
 * Додано живий попередній перегляд в адмінці, кешування запитів та Gutenberg-блок.
+* Зворотна сумісність із `[category_posts]` збережена.
 
 = 1.0.0 =
 * Початковий реліз із базовим шорткодом `[category_posts]`.
 
 == Upgrade Notice ==
 
-= 2.0.0 =
-Велике оновлення з конструктором варіантів виводу та AJAX-підвантаженням. Зворотна сумісність із `[category_posts]` збережена.
+= 2.1.3 =
+Виправлено ініціалізацію посилання Freemius у рядках дій плагіна в адмінці.
