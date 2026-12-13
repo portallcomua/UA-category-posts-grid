@@ -105,9 +105,9 @@ class UACPG_Admin {
 					echo '<span class="description">—</span>';
 				} else {
 					$map = array(
-						'self'  => __( 'Це вікно', 'ua-category-posts-grid' ),
-						'blank' => __( 'Нове вікно', 'ua-category-posts-grid' ),
-						'ajax'  => __( 'AJAX знизу', 'ua-category-posts-grid' ),
+						'self'       => __( 'Це вікно', 'ua-category-posts-grid' ),
+						'blank'      => __( 'Нове вікно', 'ua-category-posts-grid' ),
+						'ajax'       => __( 'AJAX знизу', 'ua-category-posts-grid' ),
 						'pagination' => __( 'Нумерована пагінація', 'ua-category-posts-grid' ),
 					);
 					$action = $settings['view_all_action'] ?? 'self';
@@ -166,14 +166,20 @@ class UACPG_Admin {
 	}
 
 	public static function plugin_action_links( $links ) {
+		// Always initialize the checkout URL before any conditional logic.
+		$checkout_url = '';
+
+		if ( class_exists( 'UACPG_PayBox' ) && is_callable( array( 'UACPG_PayBox', 'freemius_url' ) ) ) {
+			$checkout_url = (string) UACPG_PayBox::freemius_url();
+		}
+
 		$custom = array(
 			'<a href="' . esc_url( admin_url( 'edit.php?post_type=' . UACPG_CPT::POST_TYPE ) ) . '">' . esc_html__( 'Сітки', 'ua-category-posts-grid' ) . '</a>',
 			'<a href="' . esc_url( admin_url( 'edit.php?post_type=' . UACPG_CPT::POST_TYPE . '&page=uacpg-settings' ) ) . '">' . esc_html__( 'Налаштування', 'ua-category-posts-grid' ) . '</a>',
 		);
 
-		$checkout_url = class_exists( 'UACPG_PayBox' ) ? UACPG_PayBox::freemius_url() : '';
-		if ( ! uacpg_is_pro() && $checkout_url ) {
-			$custom[]     = '<a href="' . esc_url( $checkout_url ) . '" target="_blank" rel="noopener noreferrer" style="color:#059669;font-weight:600;">' . esc_html__( 'Придбати PRO', 'ua-category-posts-grid' ) . '</a>';
+		if ( ! uacpg_is_pro() && '' !== $checkout_url ) {
+			$custom[] = '<a href="' . esc_url( $checkout_url ) . '" target="_blank" rel="noopener noreferrer" style="color:#059669;font-weight:600;">' . esc_html__( 'Придбати PRO', 'ua-category-posts-grid' ) . '</a>';
 		}
 
 		$custom[] = '<a href="' . esc_url( 'https://uaserver.pp.ua/' ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Усі проєкти', 'ua-category-posts-grid' ) . '</a>';
